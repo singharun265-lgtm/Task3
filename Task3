@@ -1,0 +1,138 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+// Book class
+class Book {
+    int id;
+    String title;
+    String author;
+    boolean isIssued;
+
+    Book(int id, String title, String author) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+        this.isIssued = false;
+    }
+
+    @Override
+    public String toString() {
+        return "Book ID: " + id + ", Title: " + title + ", Author: " + author + ", Available: " + (!isIssued);
+    }
+}
+
+// User class
+class User {
+    int id;
+    String name;
+    ArrayList<Book> issuedBooks = new ArrayList<>();
+
+    User(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    @Override
+    public String toString() {
+        return "User ID: " + id + ", Name: " + name + ", Books Issued: " + issuedBooks.size();
+    }
+}
+
+// Library class
+class Library {
+    ArrayList<Book> books = new ArrayList<>();
+    ArrayList<User> users = new ArrayList<>();
+
+    // Add book
+    void addBook(Book book) {
+        books.add(book);
+    }
+
+    // Add user
+    void addUser(User user) {
+        users.add(user);
+    }
+
+    // View all books
+    void viewBooks() {
+        if (books.isEmpty()) {
+            System.out.println("No books available.");
+        } else {
+            for (Book b : books) {
+                System.out.println(b);
+            }
+        }
+    }
+
+    // View all users
+    void viewUsers() {
+        if (users.isEmpty()) {
+            System.out.println("No users available.");
+        } else {
+            for (User u : users) {
+                System.out.println(u);
+            }
+        }
+    }
+
+    // Issue book
+    void issueBook(int bookId, int userId) {
+        Book book = findBookById(bookId);
+        User user = findUserById(userId);
+
+        if (book == null) {
+            System.out.println("⚠️ Book not found!");
+            return;
+        }
+        if (user == null) {
+            System.out.println("⚠️ User not found!");
+            return;
+        }
+        if (book.isIssued) {
+            System.out.println("⚠️ Book is already issued!");
+            return;
+        }
+
+        book.isIssued = true;
+        user.issuedBooks.add(book);
+        System.out.println("✅ Book issued successfully to " + user.name);
+    }
+
+    // Return book
+    void returnBook(int bookId, int userId) {
+        User user = findUserById(userId);
+        if (user == null) {
+            System.out.println("⚠️ User not found!");
+            return;
+        }
+
+        Book bookToReturn = null;
+        for (Book b : user.issuedBooks) {
+            if (b.id == bookId) {
+                bookToReturn = b;
+                break;
+            }
+        }
+
+        if (bookToReturn == null) {
+            System.out.println("⚠️ This user did not issue this book!");
+            return;
+        }
+
+        bookToReturn.isIssued = false;
+        user.issuedBooks.remove(bookToReturn);
+        System.out.println("✅ Book returned successfully!");
+    }
+
+    // Helper: find book
+    Book findBookById(int id) {
+        for (Book b : books) {
+            if (b.id == id) return b;
+        }
+        return null;
+    }
+
+    // Helper: find user
+    User findUserById(int id) {
+        for (User u : users) {
+            if (u.id == id) return
